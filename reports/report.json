@@ -1,0 +1,258 @@
+{
+  "generated_on": "2026-12-12",
+  "catalog_title": "CISA Catalog of Known Exploited Vulnerabilities",
+  "catalog_version": "2026.12.11",
+  "catalog_date_released": "2026-12-11T20:18:40.5654Z",
+  "catalog_count_field": 1826,
+  "entries_audited": 1826,
+  "checks": [
+    {
+      "name": "required_fields",
+      "description": "Required fields are present and non-empty",
+      "status": "pass",
+      "checked": 1826,
+      "passed": 1826,
+      "failed": 0,
+      "examples": []
+    },
+    {
+      "name": "duplicate_cve_ids",
+      "description": "CVE IDs are unique",
+      "status": "pass",
+      "checked": 1826,
+      "passed": 1826,
+      "failed": 0,
+      "examples": []
+    },
+    {
+      "name": "cve_id_format",
+      "description": "CVE IDs match CVE-YYYY-NNNN format",
+      "status": "pass",
+      "checked": 1826,
+      "passed": 1826,
+      "failed": 0,
+      "examples": []
+    },
+    {
+      "name": "valid_dates",
+      "description": "dateAdded and dueDate are valid ISO dates",
+      "status": "pass",
+      "checked": 1826,
+      "passed": 1826,
+      "failed": 0,
+      "examples": []
+    },
+    {
+      "name": "future_date_added",
+      "description": "No dateAdded lies in the future",
+      "status": "pass",
+      "checked": 1826,
+      "passed": 1826,
+      "failed": 0,
+      "examples": []
+    },
+    {
+      "name": "due_date_logic",
+      "description": "dueDate is on/after dateAdded with a window of at most 365 days",
+      "status": "pass",
+      "checked": 1826,
+      "passed": 1826,
+      "failed": 0,
+      "examples": []
+    },
+    {
+      "name": "overdue_entries",
+      "description": "Entries past their dueDate (informational)",
+      "status": "warn",
+      "checked": 1826,
+      "passed": 13,
+      "failed": 1813,
+      "examples": [
+        "CVE-2026-145693: due 2026-12-10",
+        "CVE-2026-139934: due 2026-12-07",
+        "CVE-2026-80325: due 2026-12-07",
+        "CVE-2026-80326: due 2026-12-07",
+        "CVE-2026-61500: due 2026-12-03"
+      ]
+    },
+    {
+      "name": "ransomware_values",
+      "description": "knownRansomwareCampaignUse is 'Known' or 'Unknown'",
+      "status": "pass",
+      "checked": 1826,
+      "passed": 1826,
+      "failed": 0,
+      "examples": []
+    },
+    {
+      "name": "cwe_format",
+      "description": "CWE identifiers match CWE-NNN format",
+      "status": "pass",
+      "checked": 1826,
+      "passed": 1826,
+      "failed": 0,
+      "examples": []
+    },
+    {
+      "name": "missing_cwes",
+      "description": "Entries carry at least one CWE (informational)",
+      "status": "warn",
+      "checked": 1826,
+      "passed": 1651,
+      "failed": 175,
+      "examples": [
+        "CVE-2026-53362: no CWE listed",
+        "CVE-2015-3246: no CWE listed",
+        "CVE-2015-5287: no CWE listed",
+        "CVE-2019-1068: no CWE listed",
+        "CVE-2024-21182: no CWE listed"
+      ]
+    },
+    {
+      "name": "vendor_product_consistency",
+      "description": "Vendor/product names have consistent spelling and no stray whitespace",
+      "status": "pass",
+      "checked": 1826,
+      "passed": 1826,
+      "failed": 0,
+      "examples": []
+    },
+    {
+      "name": "notes_references",
+      "description": "Notes include at least one reference URL",
+      "status": "pass",
+      "checked": 1826,
+      "passed": 1826,
+      "failed": 0,
+      "examples": []
+    },
+    {
+      "name": "addition_anomalies",
+      "description": "No outlier addition years or impossible CVE-year/dateAdded pairs",
+      "status": "pass",
+      "checked": 1826,
+      "passed": 1826,
+      "failed": 0,
+      "examples": []
+    }
+  ],
+  "analysis": {
+    "total_entries": 1826,
+    "distinct_vendors": 305,
+    "top_vendors": [
+      [
+        "Microsoft",
+        395
+      ],
+      [
+        "Cisco",
+        105
+      ],
+      [
+        "Apple",
+        96
+      ],
+      [
+        "Adobe",
+        83
+      ],
+      [
+        "Google",
+        77
+      ],
+      [
+        "Oracle",
+        46
+      ],
+      [
+        "Apache",
+        43
+      ],
+      [
+        "Ivanti",
+        38
+      ],
+      [
+        "Fortinet",
+        33
+      ],
+      [
+        "Linux",
+        33
+      ]
+    ],
+    "top_cwes": [
+      [
+        "CWE-20",
+        121
+      ],
+      [
+        "CWE-78",
+        117
+      ],
+      [
+        "CWE-787",
+        106
+      ],
+      [
+        "CWE-416",
+        96
+      ],
+      [
+        "CWE-119",
+        88
+      ],
+      [
+        "CWE-22",
+        83
+      ],
+      [
+        "CWE-94",
+        75
+      ],
+      [
+        "CWE-502",
+        74
+      ],
+      [
+        "CWE-287",
+        52
+      ],
+      [
+        "CWE-306",
+        43
+      ]
+    ],
+    "additions_by_year": [
+      [
+        2021,
+        311
+      ],
+      [
+        2022,
+        555
+      ],
+      [
+        2023,
+        187
+      ],
+      [
+        2024,
+        186
+      ],
+      [
+        2025,
+        245
+      ],
+      [
+        2026,
+        342
+      ]
+    ],
+    "overdue_entries": 1813,
+    "overdue_percent": 99.3,
+    "ransomware_known": 364,
+    "ransomware_known_percent": 19.9,
+    "median_remediation_window_days": 21.0
+  }
+}
