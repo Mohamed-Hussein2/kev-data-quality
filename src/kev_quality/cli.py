@@ -82,7 +82,10 @@ def main(argv: list[str] | None = None) -> int:
         f"{len(warned)} with warnings."
     )
     print(f"Wrote {markdown_path} and {json_path}")
-    return 0
+    # Exit non-zero when a hard check fails, so the audit can gate a
+    # CI or cron run. Warnings (overdue entries, missing CWEs) do not
+    # fail the run: the real catalog always has some of both.
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

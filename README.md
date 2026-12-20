@@ -82,6 +82,10 @@ PYTHONPATH=src python -m kev_quality.cli audit --input data/known_exploited_vuln
 
 Reports land in `reports/report.md` and `reports/report.json`.
 
+The audit exits with code `1` if any hard check fails, and `0` otherwise,
+so it can gate a CI or scheduled run. Warnings (overdue entries, missing
+CWEs) don't affect the exit code — the real catalog always has some.
+
 ## Tests
 
 ```bash
@@ -89,7 +93,7 @@ pip install pytest
 python -m pytest
 ```
 
-14 tests, all using small hand-made fixtures — no network needed.
+18 tests, all using small hand-made fixtures — no network needed.
 
 ## Project layout
 
