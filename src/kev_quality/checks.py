@@ -82,12 +82,18 @@ def _parse_date(value: object) -> date | None:
         return None
 
 
-def _result(name, description, checked, failures, severity="fail") -> CheckResult:
+def _result(
+    name, description, checked, failures, severity="fail", failed_count=None
+) -> CheckResult:
+    # ``failed`` counts entries with at least one problem, not problems:
+    # one entry can have two bad dates, and counting problems would make
+    # ``passed`` (checked - failed) go negative. Checks whose example
+    # messages are not one-per-entry pass their entry count explicitly.
     return CheckResult(
         name=name,
         description=description,
         checked=checked,
-        failed=len(failures),
+        failed=len(failures) if failed_count is None else failed_count,
         examples=failures[:MAX_EXAMPLES],
         severity=severity,
     )
@@ -123,11 +129,14 @@ def check_duplicate_cve_ids(entries: list[dict]) -> CheckResult:
         for cve_id, count in counts.most_common()
         if cve_id and count > 1
     ]
+    # Every entry sharing a duplicated ID is flagged, not just the ID.
+    flagged = sum(count for cve_id, count in counts.items() if cve_id and count > 1)
     return _result(
         "duplicate_cve_ids",
         "CVE IDs are unique",
         len(entries),
         failures,
+        failed_count=flagged,
     )
 
 
@@ -150,12 +159,15 @@ def check_valid_dates(entries: list[dict]) -> CheckResult:
     """dateAdded and dueDate are parseable ISO dates."""
     failures = []
     for entry in entries:
-        for field_name in ("dateAdded", "dueDate"):
-            if _parse_date(entry.get(field_name)) is None:
-                failures.append(
-                    f"{entry.get('cveID')}: {field_name}={entry.get(field_name)!r} "
-                    "is not a valid ISO date"
-                )
+        bad = [
+            f"{field_name}={entry.get(field_name)!r}"
+            for field_name in ("dateAdded", "dueDate")
+            if _parse_date(entry.get(field_name)) is None
+        ]
+        if bad:
+            failures.append(
+                f"{entry.get('cveID')}: invalid ISO date(s): {', '.join(bad)}"
+            )
     return _result(
         "valid_dates",
         "dateAdded and dueDate are valid ISO dates",
@@ -247,9 +259,11 @@ def check_cwe_format(entries: list[dict]) -> CheckResult:
     """Every listed CWE matches CWE-NNN format."""
     failures = []
     for entry in entries:
-        for cwe in entry.get("cwes") or []:
-            if not CWE_RE.match(str(cwe)):
-                failures.append(f"{entry.get('cveID')}: malformed CWE {cwe!r}")
+        bad = [
+            cwe for cwe in entry.get("cwes") or [] if not CWE_RE.match(str(cwe))
+        ]
+        if bad:
+            failures.append(f"{entry.get('cveID')}: malformed CWE(s) {bad!r}")
     return _result(
         "cwe_format",
         "CWE identifiers match CWE-NNN format",
@@ -282,24 +296,35 @@ def check_vendor_product_consistency(entries: list[dict]) -> CheckResult:
     any downstream analysis.
     """
     failures = []
+    flagged: set[int] = set()
     variants: dict[str, set[str]] = defaultdict(set)
-    for entry in entries:
+    variant_entries: dict[str, list[int]] = defaultdict(list)
+    for index, entry in enumerate(entries):
         vendor = entry.get("vendorProject") or ""
         variants[vendor.strip().lower()].add(vendor)
-        for field_name in ("vendorProject", "product"):
-            value = entry.get(field_name)
-            if isinstance(value, str) and value != value.strip():
-                failures.append(
-                    f"{entry.get('cveID')}: {field_name} has stray whitespace: {value!r}"
-                )
-    for spellings in variants.values():
+        variant_entries[vendor.strip().lower()].append(index)
+        stray = [
+            f"{field_name}={entry[field_name]!r}"
+            for field_name in ("vendorProject", "product")
+            if isinstance(entry.get(field_name), str)
+            and entry[field_name] != entry[field_name].strip()
+        ]
+        if stray:
+            flagged.add(index)
+            failures.append(
+                f"{entry.get('cveID')}: stray whitespace in {', '.join(stray)}"
+            )
+    for key, spellings in variants.items():
         if len(spellings) > 1:
+            # Every entry under any spelling is affected by the split.
+            flagged.update(variant_entries[key])
             failures.append(f"Vendor spelled multiple ways: {sorted(spellings)}")
     return _result(
         "vendor_product_consistency",
         "Vendor/product names have consistent spelling and no stray whitespace",
         len(entries),
         failures,
+        failed_count=len(flagged),
     )
 
 
@@ -327,6 +352,7 @@ def check_addition_anomalies(entries: list[dict]) -> CheckResult:
     correct).
     """
     failures = []
+    flagged: set[int] = set()
     by_year = Counter(
         added.year
         for entry in entries
@@ -338,16 +364,23 @@ def check_addition_anomalies(entries: list[dict]) -> CheckResult:
         stdev = statistics.pstdev(counts)
         for year, count in sorted(by_year.items()):
             if stdev and count > mean + 2 * stdev:
+                flagged.update(
+                    index
+                    for index, entry in enumerate(entries)
+                    if (added := _parse_date(entry.get("dateAdded"))) is not None
+                    and added.year == year
+                )
                 failures.append(
                     f"{year}: {count} additions, well above the yearly "
                     f"mean of {mean:.0f}"
                 )
-    for entry in entries:
+    for index, entry in enumerate(entries):
         cve_id = str(entry.get("cveID", ""))
         added = _parse_date(entry.get("dateAdded"))
         if CVE_RE.match(cve_id) and added:
             cve_year = int(cve_id.split("-")[1])
             if cve_year > added.year:
+                flagged.add(index)
                 failures.append(
                     f"{cve_id}: CVE year {cve_year} is after dateAdded {added}"
                 )
@@ -357,6 +390,7 @@ def check_addition_anomalies(entries: list[dict]) -> CheckResult:
         len(entries),
         failures,
         severity="warn",
+        failed_count=len(flagged),
     )
 
 

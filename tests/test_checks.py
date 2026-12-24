@@ -61,7 +61,8 @@ def test_empty_string_counts_as_missing():
 def test_duplicate_cve_ids_are_flagged():
     entries = [make_entry(), make_entry(), make_entry(cveID="CVE-2024-99999")]
     result = check_duplicate_cve_ids(entries)
-    assert result.failed == 1
+    # Both entries sharing the ID are flagged, not just the ID itself.
+    assert (result.failed, result.passed) == (2, 1)
     assert "CVE-2024-12345" in result.examples[0]
 
 
@@ -114,7 +115,29 @@ def test_vendor_spelling_variants_are_flagged():
         make_entry(cveID="CVE-2024-22222", vendorProject="examplesoft"),
     ]
     result = check_vendor_product_consistency(entries)
-    assert result.failed == 1
+    # Both spellings' entries are affected by the split.
+    assert (result.failed, result.passed) == (2, 0)
+
+
+def test_failed_counts_entries_not_problems():
+    # One entry with two bad dates is one failed entry, so "passed"
+    # can never go negative in the report.
+    entry = make_entry(dateAdded="bad", dueDate="also bad")
+    result = check_valid_dates([entry])
+    assert (result.checked, result.failed, result.passed) == (1, 1, 0)
+    assert "dateAdded" in result.examples[0]
+    assert "dueDate" in result.examples[0]
+
+
+def test_two_malformed_cwes_count_as_one_failed_entry():
+    result = check_cwe_format([make_entry(cwes=["nope", "also nope"])])
+    assert (result.failed, result.passed) == (1, 0)
+
+
+def test_stray_whitespace_in_both_names_counts_once():
+    entry = make_entry(vendorProject=" ExampleSoft ", product=" ExampleServer ")
+    result = check_vendor_product_consistency([entry])
+    assert (result.failed, result.passed) == (1, 0)
 
 
 def test_impossible_cve_year_is_flagged():

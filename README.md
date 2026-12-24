@@ -32,8 +32,9 @@ this tool to check, and ran it on the real catalog.
 | `notes_references` | Notes with no reference URL |
 | `addition_anomalies` | Outlier addition years, CVE year after `dateAdded` |
 
-Each check reports how many entries it examined, how many failed, and a few
-examples. The audit writes both a Markdown report (for reading) and a JSON
+Each check reports how many entries it examined, how many failed (entries
+with at least one problem, so one entry with two bad dates counts once),
+and a few examples. The audit writes both a Markdown report (for reading) and a JSON
 report (for feeding into something else).
 
 ## Findings from the current catalog
@@ -93,7 +94,7 @@ pip install pytest
 python -m pytest
 ```
 
-18 tests, all using small hand-made fixtures — no network needed.
+21 tests, all using small hand-made fixtures — no network needed.
 
 ## Project layout
 
